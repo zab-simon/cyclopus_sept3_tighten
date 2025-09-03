@@ -1,177 +1,164 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>P_tighten к 31.12.2025</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Хедж-панель: TOP-5 из 100</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <style>
   body{margin:0;padding:24px;background:#0f172a;color:#e2e8f0;font-family:Inter,system-ui,Arial}
-  .wrap{max-width:1100px;margin:0 auto}
-  h1{margin:0 0 6px;font-weight:700;color:#e2e8f0}
-  .sub{margin:0 0 24px;color:#94a3b8}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:18px}
-  .card{background:#0b1220;border:1px solid #1f2937;border-radius:16px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
-  .title{font-weight:600;margin-bottom:10px}
-  .axis text{fill:#94a3b8;font-size:12px}
-  .axis path,.axis line{stroke:#334155}
-  .bar{rx:8}
-  .kpi{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0 6px}
-  .pill{background:#111827;border:1px solid #374151;border-radius:999px;padding:6px 10px;font-size:12px;color:#cbd5e1}
-  .legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
-  .lg{display:flex;align-items:center;gap:6px;font-size:12px;color:#94a3b8}
-  .dot{width:10px;height:10px;border-radius:999px;display:inline-block}
-  .tooltip{position:fixed;pointer-events:none;background:#111827;color:#e5e7eb;border:1px solid #374151;
-           padding:8px 10px;border-radius:8px;font-size:12px;opacity:0;transition:opacity .15s}
-  button{background:#2563eb;border:none;color:white;padding:10px 14px;border-radius:10px;cursor:pointer}
-  button:hover{filter:brightness(1.1)}
+  .wrap{max-width:1200px;margin:0 auto}
+  h1{margin:0 0 4px;font-weight:800}
+  .sub{color:#94a3b8;margin-bottom:18px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .card{background:#0b1220;border:1px solid #1f2937;border-radius:16px;padding:18px}
+  .axis text{fill:#94a3b8;font-size:12px} .axis path,.axis line{stroke:#334155}
+  .bar{rx:8} .pill{display:inline-block;margin:4px 6px 10px 0;padding:6px 10px;border-radius:999px;border:1px solid #334155;background:#111827;color:#cbd5e1}
+  table{width:100%;border-collapse:separate;border-spacing:0 8px}
+  th,td{font-size:12px;padding:10px 12px;text-align:left}
+  th{color:#a7b5c8} tr{background:#0e1627;border:1px solid #1f2937}
+  .tag{font-size:11px;background:#0b1220;border:1px solid #334155;border-radius:999px;padding:3px 8px;margin-right:6px;color:#cbd5e1}
+  .pos{color:#22c55e}.neg{color:#ef4444}.neu{color:#eab308}
+  .tooltip{position:fixed;pointer-events:none;background:#111827;border:1px solid #374151;border-radius:8px;padding:8px 10px;font-size:12px;opacity:0;transition:opacity .15s}
+  .btn{background:#2563eb;border:none;color:white;padding:8px 12px;border-radius:10px;cursor:pointer}
+  .btn:hover{filter:brightness(1.1)}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Вероятность ужесточения санкций (P_tighten)</h1>
-  <div class="sub">Горизонт: до 31.12.2025</div>
+  <h1>Хедж-панель (TOP-5 из 100)</h1>
+  <div class="sub">Вес сценариев до 31.12.2025: <b>SQ=80%</b> · <b>Tighten=15%</b> · <b>Relief=5%</b></div>
 
   <div class="grid">
     <div class="card">
-      <div class="title">Бар-чарт: общий и по юрисдикциям</div>
-      <div class="kpi">
-        <div class="pill" id="headline-pill">Итог (все юрисдикции): <b id="headline">15%</b></div>
-        <div class="pill">Дата отсечения: 31.12.2025</div>
-      </div>
-      <div id="bar"></div>
-      <div class="legend" id="legend"></div>
-      <div style="margin-top:10px;display:flex;gap:10px">
-        <button id="animate">Анимировать</button>
+      <div class="pill">Метрика: HedgeScore (0–100)</div>
+      <svg id="top5" width="560" height="320"></svg>
+      <div style="margin-top:8px">
+        <button class="btn" id="animate">Анимировать</button>
       </div>
     </div>
 
     <div class="card">
-      <div class="title">Пир-диаграмма сценариев на дату</div>
-      <div id="pie"></div>
-      <div class="legend">
-        <span class="lg"><span class="dot" style="background:#22c55e"></span>Relief</span>
-        <span class="lg"><span class="dot" style="background:#60a5fa"></span>Status Quo</span>
-        <span class="lg"><span class="dot" style="background:#ef4444"></span>Tighten</span>
-      </div>
+      <div class="pill">100 идей (сорт по HedgeScore)</div>
+      <table id="tbl">
+        <thead>
+          <tr><th>#</th><th>Идея</th><th>Инструмент</th><th>Тенор</th><th>Сценарий-бета</th><th>HedgeScore</th></tr>
+        </thead><tbody></tbody>
+      </table>
     </div>
   </div>
 </div>
-
 <div class="tooltip" id="tt"></div>
 
 <script>
-  // ======== ДАННЫЕ ========
-  // Итоговая вероятность ужесточения к 31.12.2025
-  const P_TIGHTEN_OVERALL = 0.15; // 15%
+/* ---- СЦЕНАРИИ И ВЕСА ---- */
+const W_SQ=0.80, W_T=0.15, W_R=0.05;
 
-  // По юрисдикциям (задай, если есть оценки; иначе оставить null/пусто)
-  const jurisdictionData = [
-    // { key: "ЕС",   p: 0.16 },
-    // { key: "США",  p: 0.18 },
-    // { key: "ВБ",   p: 0.17 },
-  ];
+/* ---- СООТВЕТСТВИЕ ИНСТРУМЕНТОВ СЦЕНАРИЯМ (из playbook’а) ----
+   Tighten→ USD/RUB calls, Oil↑ (Brent calls), Rates bear-steepener (IRS payer/short OFZ), Gold↑, Nickel↑
+   Relief→ USD/RUB puts, Oil↓ (Brent puts), Rates bull-steepener (IRS receiver/long OFZ)
+   SQ→ FX collars, Brent spreads
+*/
+const MAP = {
+  "USDRUB_CALL":   {SQ:0.2, T:1.0, R:0.0, tag:"USD/RUB call"},
+  "USDRUB_PUT":    {SQ:0.1, T:0.0, R:1.0, tag:"USD/RUB put"},
+  "FX_COLLAR":     {SQ:1.0, T:0.3, R:0.3, tag:"USD/RUB collar"},
+  "BRENT_CALL":    {SQ:0.2, T:0.9, R:0.1, tag:"Brent call"},
+  "BRENT_PUT":     {SQ:0.2, T:0.1, R:0.9, tag:"Brent put"},
+  "BRENT_SPREAD":  {SQ:1.0, T:0.4, R:0.4, tag:"Brent call-put spread"},
+  "IRS_PAYER":     {SQ:0.2, T:0.9, R:0.0, tag:"IRS payer / Short OFZ"},
+  "IRS_RECEIVER":  {SQ:0.2, T:0.0, R:0.9, tag:"IRS receiver / Long OFZ"},
+  "GOLD_LONG":     {SQ:0.4, T:0.8, R:0.1, tag:"Gold long"},
+  "NICKEL_LONG":   {SQ:0.3, T:0.8, R:0.1, tag:"Nickel long"},
+  "CDS_PROT":      {SQ:0.3, T:0.8, R:0.0, tag:"CDS protection (RU-linked)"},
+  "FX_BASKET_USD": {SQ:0.5, T:0.6, R:0.1, tag:"FX basket long USD"}
+};
 
-  // Распределение сценариев на ту же дату (контекст)
-  const scenarios = [
-    { key: "Status Quo", p: 0.80, color: "#60a5fa" },
-    { key: "Tighten",    p: 0.15, color: "#ef4444" },
-    { key: "Relief",     p: 0.05, color: "#22c55e" },
-  ];
-
-  // ======== УТИЛИТЫ ========
-  const tt = d3.select("#tt");
-  const fmt = d3.format(".1%");
-
-  function showTT(event, html){
-    tt.style("opacity",1).html(html)
-      .style("left",(event.clientX+12)+"px")
-      .style("top",(event.clientY+12)+"px");
-  }
-  function hideTT(){ tt.style("opacity",0); }
-
-  // ======== БАР-ЧАРТ ========
-  (function barChart(){
-    const data = [{ key:"Итог", p:P_TIGHTEN_OVERALL, color:"#f59e0b"}]
-      .concat(jurisdictionData);
-
-    const margin = {t:10,r:18,b:42,l:46},
-          W = 480, H = 280,
-          w = W - margin.l - margin.r,
-          h = H - margin.t - margin.b;
-
-    const svg = d3.select("#bar").append("svg")
-      .attr("width", W).attr("height", H);
-    const g = svg.append("g")
-      .attr("transform", `translate(${margin.l},${margin.t})`);
-
-    const x = d3.scaleBand()
-      .domain(data.map(d=>d.key))
-      .range([0,w]).padding(0.22);
-
-    const y = d3.scaleLinear()
-      .domain([0, Math.max(0.25, d3.max(data, d=>d.p)*1.25)]).nice()
-      .range([h,0]);
-
-    g.append("g").attr("class","axis")
-      .attr("transform",`translate(0,${h})`).call(d3.axisBottom(x));
-    g.append("g").attr("class","axis")
-      .call(d3.axisLeft(y).tickFormat(d3.format(".0%")));
-
-    const bars = g.selectAll(".bar").data(data).enter().append("rect")
-      .attr("class","bar")
-      .attr("x", d=>x(d.key))
-      .attr("width", x.bandwidth())
-      .attr("y", h).attr("height", 0)
-      .attr("fill", d=>d.color || "#3b82f6")
-      .on("mousemove",(ev,d)=>showTT(ev, `<b>${d.key}</b>: ${fmt(d.p)}`))
-      .on("mouseout", hideTT);
-
-    function draw(anim=true){
-      const t = anim ? bars.transition().duration(900) : bars;
-      t.attr("y", d=>y(d.p)).attr("height", d=>h - y(d.p));
-    }
-    draw(true);
-
-    // Легенда
-    const legend = d3.select("#legend");
-    data.forEach(d=>{
-      const row = legend.append("span").attr("class","lg");
-      row.append("span").attr("class","dot").style("background", d.color || "#3b82f6");
-      row.append("span").text(`${d.key}: ${fmt(d.p)}`);
+/* ---- ГЕНЕРАЦИЯ 100 ИДЕЙ ---- */
+const instKeys = Object.keys(MAP);
+const tenors = ["3m","6m","9m","1y"];
+const sizes = ["S","M","L","XL"]; // размер позиции (влияние на penalty)
+const ideas = [];
+let id=1;
+instKeys.forEach(k=>{
+  tenors.forEach(t=>{
+    sizes.forEach(s=>{
+      ideas.push({id:id++, inst:k, tenor:t, size:s});
     });
+  });
+});
+// ограничим до 100 (если больше)
+const ideas100 = ideas.slice(0,100);
 
-    // Кнопка анимации перерисовки
-    d3.select("#animate").on("click", ()=>draw(true));
-    // Обновить headline
-    d3.select("#headline").text(d3.format(".0%")(P_TIGHTEN_OVERALL));
-  })();
+/* ---- ОЦЕНКА HedgeScore ---- */
+function sizePenalty(s){ return {S:0.95, M:1.0, L:0.98, XL:0.96}[s] || 1; }
+function tenorAdj(t){ return { "3m":1.0, "6m":0.98, "9m":0.96, "1y":0.94 }[t] || 1; }
+function score(inst, t, s){
+  const m = MAP[inst];
+  const base = (m.SQ*W_SQ + m.T*W_T + m.R*W_R); // 0..1
+  const adj  = sizePenalty(s) * tenorAdj(t);
+  return Math.round(100 * base * adj);
+}
+ideas100.forEach(d=>{
+  d.score = score(d.inst, d.tenor, d.size);
+  const m=MAP[d.inst];
+  d.beta = `SQ:${(m.SQ).toFixed(1)} T:${(m.T).toFixed(1)} R:${(m.R).toFixed(1)}`;
+  d.name = MAP[d.inst].tag;
+});
 
-  // ======== PIE: СЦЕНАРИИ ========
-  (function pieChart(){
-    const W=480, H=280, R=Math.min(W,H)/2 - 22;
-    const svg = d3.select("#pie").append("svg").attr("width",W).attr("height",H);
-    const g = svg.append("g").attr("transform",`translate(${W/2},${H/2})`);
+/* ---- ТОП-5 ---- */
+const top5 = ideas100.sort((a,b)=>b.score-a.score).slice(0,5);
 
-    const pie = d3.pie().sort(null).value(d=>d.p);
-    const arc = d3.arc().innerRadius(0).outerRadius(R);
-    const slices = g.selectAll("path").data(pie(scenarios)).enter().append("path")
-      .attr("fill", d=>d.data.color).attr("d", arc.startAngle(0).endAngle(0))
-      .on("mousemove",(ev,d)=>showTT(ev, `<b>${d.data.key}</b>: ${fmt(d.data.p)}`))
-      .on("mouseout", hideTT);
+/* ---- ВИЗУАЛИЗАЦИЯ TOP-5 ---- */
+const svg = d3.select("#top5"), margin={t:10,r:20,b:40,l:160};
+const W=+svg.attr("width"), H=+svg.attr("height");
+const w=W-margin.l-margin.r, h=H-margin.t-margin.b;
+const g = svg.append("g").attr("transform",`translate(${margin.l},${margin.t})`);
 
-    slices.transition().duration(1000).attrTween("d", function(d){
-      const i = d3.interpolate({startAngle:0, endAngle:0}, d);
-      return t => arc(i(t));
-    });
+const x = d3.scaleLinear().domain([0, d3.max(top5,d=>d.score)*1.1]).range([0,w]);
+const y = d3.scaleBand().domain(top5.map(d=>`${d.name} · ${d.tenor} · ${d.size}`)).range([0,h]).padding(0.25);
 
-    g.selectAll("text").data(pie(scenarios)).enter().append("text")
-      .attr("transform", d=>`translate(${arc.centroid(d)})`)
-      .attr("text-anchor","middle")
-      .attr("fill","#0b1220")
-      .style("font-weight","700")
-      .text(d=>d3.format(".0%")(d.data.p));
-  })();
+g.append("g").attr("class","axis").attr("transform",`translate(0,${h})`).call(d3.axisBottom(x));
+g.append("g").attr("class","axis").call(d3.axisLeft(y));
+
+const bars = g.selectAll(".bar").data(top5).enter().append("rect")
+  .attr("class","bar").attr("x",0).attr("y",d=>y(`${d.name} · ${d.tenor} · ${d.size}`))
+  .attr("height", y.bandwidth()).attr("width",0).attr("fill","#3b82f6");
+
+const labels = g.selectAll(".lbl").data(top5).enter().append("text")
+  .attr("class","lbl").attr("x",d=>x(d.score)+8).attr("y",d=>y(`${d.name} · ${d.tenor} · ${d.size}`)+y.bandwidth()/2+4)
+  .text(d=>d.score).style("fill","#cbd5e1").style("font-size","12px");
+
+function draw(anim=true){
+  const t = anim ? bars.transition().duration(900) : bars;
+  t.attr("width", d=>x(d.score));
+}
+draw(true);
+document.getElementById("animate").onclick=()=>draw(true);
+
+/* ---- ТАБЛИЦА 100 ---- */
+const tbody = d3.select("#tbl tbody");
+ideas100.forEach((d,i)=>{
+  const tr = tbody.append("tr");
+  tr.html(`
+    <td>${i+1}</td>
+    <td><span class="tag">${d.name}</span></td>
+    <td>${d.inst}</td>
+    <td>${d.tenor}</td>
+    <td>${d.beta}</td>
+    <td><b>${d.score}</b></td>
+  `);
+});
+
+/* ---- TOOLTIP (на bars) ---- */
+const tt = d3.select("#tt");
+bars.on("mousemove",(ev,d)=>{
+  const m=MAP[d.inst];
+  tt.style("opacity",1).html(
+    `<b>${d.name}</b><br>Тенор: ${d.tenor} · Размер: ${d.size}<br>`+
+    `HedgeScore: ${d.score}<br>`+
+    `Бета: SQ ${m.SQ} · Tighten ${m.T} · Relief ${m.R}`
+  ).style("left",(ev.clientX+14)+"px").style("top",(ev.clientY+14)+"px");
+}).on("mouseout",()=>tt.style("opacity",0));
 </script>
 </body>
 </html>
